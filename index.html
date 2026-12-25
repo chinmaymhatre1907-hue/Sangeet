@@ -1,80 +1,203 @@
 <!doctype html>
 <html lang="mr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Maza Sangeet</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#3a0f24">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maza Sangeet</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1c0b14">
 <style>
-:root{color-scheme:dark}
-body{margin:0;background:#3a0f24;color:#f6e7c8;font:16px/1.5 system-ui,sans-serif;padding:16px 16px 150px}
-h1{font:600 30px serif;margin:4px 0 14px}
-button,.add,input[type=search]{font:inherit;border-radius:8px;border:1px solid #d9a441;background:none;color:inherit;padding:10px 14px}
-input[type=search]{box-sizing:border-box;width:100%;margin:12px 0}
-ul{list-style:none;padding:0;margin:0}
-li{display:flex;gap:8px;border-bottom:1px solid #6b2a48}
-li span{flex:1;padding:14px 0;overflow-wrap:anywhere}
-li.on span{color:#ffc857;font-weight:700}
-li button{border:0}
-footer{position:fixed;left:0;right:0;bottom:0;background:#250916;padding:10px 16px}
-audio{width:100%}
-.row{display:flex;gap:8px;justify-content:center}
+:root{--bg:#2a0c1b;--card:#ffffff14;--fg:#fbeedb;--ac:#ffc857;--e:cubic-bezier(.32,.72,0,1)}
+[data-theme=black]{--bg:#000;--fg:#f5f5f7}
+[data-theme=light]{--bg:#f2f2f7;--card:#fff;--fg:#1c1c1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;padding:16px 16px 110px;transition:background .4s}
+button,.btn,select,input,textarea{font:inherit;color:inherit;border:0;background:var(--card);border-radius:14px;padding:10px 14px}
+button,.btn{transition:transform .2s var(--e)}button:active,li:active{transform:scale(.94)}
+select option{color:#000}
+header,.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:30px;margin:0;flex:1}
+#q{width:100%;margin:14px 0}
+.on{background:var(--ac)!important;color:#000!important}
+ul{list-style:none;padding:0;margin:8px 0}
+li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;transition:.25s var(--e);animation:in .4s var(--e)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+li img{width:50px;height:50px;border-radius:10px;object-fit:cover}
+li span{flex:1;overflow-wrap:anywhere}li.cur{background:var(--card)}li.cur span{color:var(--ac);font-weight:700}
+#mini{position:fixed;left:10px;right:10px;bottom:10px;background:var(--bg);box-shadow:0 4px 24px #0008;border:1px solid var(--card);border-radius:20px;padding:10px;display:flex;gap:10px;align-items:center}
+#mini img{width:48px;height:48px;border-radius:10px;object-fit:cover}#mt{flex:1;overflow-wrap:anywhere;font-weight:600}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:18px 22px 40px;transform:translateY(105%);visibility:hidden;transition:transform .45s var(--e),visibility .45s}
+.sheet.open{transform:none;visibility:visible}
+#art{display:block;width:min(80vw,42vh);aspect-ratio:1;object-fit:cover;border-radius:24px;margin:18px auto;box-shadow:0 16px 40px #0007;transform:scale(.88);transition:transform .5s var(--e)}
+.playing #art{transform:none}
+#title{text-align:center;font-size:22px;margin:8px 0;overflow-wrap:anywhere}
+#seek{width:100%;padding:0;accent-color:var(--ac)}
+svg{width:30px;height:30px;fill:currentColor;vertical-align:middle}
+.ctl{display:flex;justify-content:space-around;align-items:center;margin:10px 0 16px}
+.ctl button{background:none}.ctl #play{background:var(--ac);color:#000;width:72px;height:72px;border-radius:50%}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#lyr{width:100%;min-height:220px;margin-top:16px;text-align:center;line-height:1.8;font-size:var(--ls,17px)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}
+.noanim *{transition:none!important;animation:none!important}
 </style></head><body>
-<h1>माझं संगीत</h1>
-<label class="add">+ Gaani add kara<input id="files" type="file" accept="audio/*" multiple hidden></label>
+<header><h1>माझं संगीत</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings">⚙️</button></header>
 <input id="q" type="search" placeholder="Gaana shodha">
-<p id="msg"></p>
-<ul id="list"></ul>
-<footer><audio id="a" controls></audio>
-<div class="row"><button id="prev">Maage</button><button id="shuf">Shuffle: off</button><button id="next">Pudhe</button></div></footer>
+<div class="row" style="justify-content:flex-start"><button id="all" class="on">Sagli</button><button id="favs">❤️ Favourites</button></div>
+<p id="msg"></p><ul id="list"></ul>
+<div id="mini"><img id="mart" src="icon-192.png" alt=""><div id="mt">Gaana nivda</div><button id="mplay" aria-label="Play"></button></div>
+
+<section class="sheet" id="full">
+<div class="row"><button data-close aria-label="Band">⌄</button><button id="fav" aria-label="Favourite">🤍</button></div>
+<label><img id="art" src="icon-512.png" alt="Poster badla"><input id="pic" type="file" accept="image/*" hidden></label>
+<h2 id="title"></h2>
+<input id="seek" type="range" max="1000" value="0" aria-label="Seek"><div class="row"><small id="t">0:00</small><small id="d">0:00</small></div>
+<div class="ctl"><button id="shuf" aria-label="Shuffle">🔀</button><button id="prev" aria-label="Previous"></button><button id="play" aria-label="Play"></button><button id="next" aria-label="Next"></button><button id="rep">🔁</button></div>
+<div class="wrap"><button id="ren">✏️ Rename</button><button id="del">🗑 Delete</button>
+<select id="sleep" aria-label="Sleep timer"><option value="0">😴 Timer off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="-1">Gaana samplyavar</option></select></div>
+<textarea id="lyr" placeholder="Lyrics ithe lihi kinva paste kar (aapoaap save hotat)"></textarea>
+</section>
+
+<section class="sheet" id="sets">
+<div class="row"><h2>Settings</h2><button data-close>Zala</button></div>
+<label class="set">Theme<select id="theme"><option value="wine">Wine</option><option value="black">Black</option><option value="light">Light</option></select></label>
+<label class="set">Accent rang<input id="ac" type="color" value="#ffc857"></label>
+<label class="set">Lyrics size<input id="ls" type="range" min="14" max="28" value="17"></label>
+<label class="set">Animations<input id="anim" type="checkbox" checked></label>
+<label class="set">Resume (shevtcha gaana)<input id="res" type="checkbox" checked></label>
+</section>
+<audio id="a"></audio>
 <script>
-const $=id=>document.getElementById(id);
-let db,songs=[],cur=null,shuffle=false,url;
-const open=indexedDB.open('sangeet',1);
-open.onupgradeneeded=()=>open.result.createObjectStore('songs',{keyPath:'id',autoIncrement:true});
-open.onsuccess=()=>{db=open.result;load()};
-open.onerror=()=>$('msg').textContent='Storage ughadla nahi. Chrome madhe ugha.';
-const store=m=>db.transaction('songs',m).objectStore('songs');
-function load(){store('readonly').getAll().onsuccess=e=>{songs=e.target.result;draw()}}
-function shown(){const q=$('q').value.toLowerCase();return songs.filter(s=>s.name.toLowerCase().includes(q))}
+const $=id=>document.getElementById(id),a=$('a');
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+const icon=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
+const PLAY=icon('M8 5v14l11-7z'),PAUSE=icon('M7 5h4v14H7zM13 5h4v14h-4z');
+$('prev').innerHTML=icon('M6 5h2v14H6zM20 5v14L9 12z');$('next').innerHTML=icon('M16 5h2v14h-2zM4 5l11 7-11 7z');
+$('play').innerHTML=$('mplay').innerHTML=PLAY;
+let db,songs=[],cur=null,url,onlyFav=false,sleepAt=0,sleepEnd=false,saved=0;
+const cfg=Object.assign({theme:'wine',ac:'#ffc857',ls:17,anim:true,res:true,shuf:false,rep:0},get('cfg',{}));
+function apply(){
+  const r=document.documentElement;r.dataset.theme=cfg.theme;r.style.setProperty('--ac',cfg.ac);r.style.setProperty('--ls',cfg.ls+'px');
+  r.classList.toggle('noanim',!cfg.anim);
+  for(const k of ['theme','ac','ls'])$(k).value=cfg[k];
+  $('anim').checked=cfg.anim;$('res').checked=cfg.res;
+  $('shuf').className=cfg.shuf?'on':'';$('rep').className=cfg.rep?'on':'';$('rep').textContent=cfg.rep===2?'🔂':'🔁';
+  put('cfg',cfg);
+}
+apply();
+for(const k of ['theme','ac','ls','anim','res'])$(k).oninput=e=>{cfg[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;apply()};
+$('shuf').onclick=()=>{cfg.shuf=!cfg.shuf;apply()};
+$('rep').onclick=()=>{cfg.rep=(cfg.rep+1)%3;apply()};
+const openSheet=id=>{$(id).classList.add('open');history.pushState(1,'')};
+onpopstate=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>history.back());
+$('gear').onclick=()=>openSheet('sets');
+$('mini').onclick=()=>{if(cur!==null)openSheet('full')};
+
+const req=indexedDB.open('sangeet',1);
+req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id',autoIncrement:true});
+req.onsuccess=()=>{db=req.result;load(true)};
+req.onerror=()=>$('msg').textContent='Storage ughadla nahi. Chrome madhe ugha.';
+const store=()=>db.transaction('songs','readwrite').objectStore('songs');
+const song=()=>songs.find(s=>s.id===cur);
+function load(first){store().getAll().onsuccess=e=>{
+  songs=e.target.result.sort((x,y)=>x.name.localeCompare(y.name,['mr','en'],{numeric:true,sensitivity:'base'}));draw();
+  const l=get('last'),s=l&&songs.find(s=>s.id===l.id);
+  if(first===true&&cfg.res&&s){play(s,false);a.addEventListener('loadedmetadata',()=>a.currentTime=l.time,{once:true})}
+}}
+const shown=()=>songs.filter(s=>(!onlyFav||s.fav)&&s.name.toLowerCase().includes($('q').value.toLowerCase()));
+async function cover(f){
+  try{
+    const h=new Uint8Array(await f.slice(0,10).arrayBuffer());
+    if(String.fromCharCode(h[0],h[1],h[2])!=='ID3'||h[3]<3)return null;
+    const safe=(b,i)=>(b[i]<<21)|(b[i+1]<<14)|(b[i+2]<<7)|b[i+3];
+    const b=new Uint8Array(await f.slice(10,10+safe(h,6)).arrayBuffer());
+    for(let p=0;p+10<b.length;){
+      const id=String.fromCharCode(...b.subarray(p,p+4)),n=h[3]===4?safe(b,p+4):new DataView(b.buffer).getUint32(p+4);
+      if(!n)break;
+      if(id==='APIC'){
+        const d=b.subarray(p+10,p+10+n),enc=d[0];let i=1,m='';
+        while(d[i])m+=String.fromCharCode(d[i++]);
+        i+=2;
+        if(enc===1||enc===2){while(i+1<d.length&&(d[i]||d[i+1]))i+=2;i+=2}else{while(i<d.length&&d[i])i++;i++}
+        return new Blob([d.slice(i)],{type:m||'image/jpeg'});
+      }
+      p+=10+n;
+    }
+  }catch(e){}
+  return null;
+}
+const thumbs={};
+async function thumb(s){
+  if(!(s.id in thumbs)){const c=s.poster||await cover(s.file);thumbs[s.id]=c?URL.createObjectURL(c):null}
+  return thumbs[s.id];
+}
 function draw(){
   $('list').innerHTML='';
-  $('msg').textContent=songs.length?'':'Ajun gaani nahit. Var "Gaani add kara" daba.';
+  $('msg').textContent=shown().length?'':songs.length?'Ithe gaani nahit.':'Var "+" dabun gaani add kar.';
   for(const s of shown()){
-    const li=document.createElement('li'),t=document.createElement('span'),x=document.createElement('button');
-    t.textContent=s.name;t.onclick=()=>play(s);
-    x.textContent='✕';x.setAttribute('aria-label','Kadhun taka');
-    let armed=false;
-    x.onclick=()=>{if(!armed){armed=true;x.textContent='Kadhu?';return}
-      store('readwrite').delete(s.id).onsuccess=load};
-    if(s.id===cur)li.className='on';
-    li.append(t,x);$('list').append(li);
+    const li=document.createElement('li'),img=new Image(),t=document.createElement('span');
+    img.src='icon-192.png';img.alt='';thumb(s).then(u=>{if(u)img.src=u});
+    t.textContent=s.name+(s.fav?' ❤️':'');
+    li.className=s.id===cur?'cur':'';li.onclick=()=>s.id===cur?openSheet('full'):play(s);
+    li.append(img,t);$('list').append(li);
   }
 }
-function play(s){
+async function info(s){
+  $('title').textContent=$('mt').textContent=s.name;$('fav').textContent=s.fav?'❤️':'🤍';$('lyr').value=s.lyrics||'';
+  const u=await thumb(s);if(s.id!==cur)return;
+  $('art').src=u||'icon-512.png';$('mart').src=u||'icon-192.png';
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'माझं संगीत',
+    artwork:[u?{src:u}:{src:new URL('icon-512.png',location).href,sizes:'512x512',type:'image/png'}]});
+}
+function play(s,go=true){
   cur=s.id;URL.revokeObjectURL(url);url=URL.createObjectURL(s.file);
-  $('a').src=url;$('a').play();
-  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name});
-  draw();
+  a.src=url;if(go)a.play();info(s);draw();
 }
 function step(d){
-  const l=shown();if(!l.length)return;
+  const l=shown().length?shown():songs;if(!l.length)return;
   let i=l.findIndex(s=>s.id===cur);
-  i=shuffle?Math.floor(Math.random()*l.length):(i+d+l.length)%l.length;
+  i=cfg.shuf?Math.floor(Math.random()*l.length):(i+d+l.length)%l.length;
   play(l[i]);
 }
+a.onended=()=>{
+  if(sleepEnd){sleepEnd=false;$('sleep').value=0;return}
+  if(cfg.rep===2)return a.play();
+  const l=shown();
+  if(!cfg.rep&&!cfg.shuf&&l.length&&l[l.length-1].id===cur)return;
+  step(1);
+};
+const toggle=e=>{e&&e.stopPropagation();cur===null?step(1):a.paused?a.play():a.pause()};
+$('play').onclick=$('mplay').onclick=toggle;
+$('next').onclick=()=>step(1);$('prev').onclick=()=>a.currentTime>3?a.currentTime=0:step(-1);
+const fmt=n=>isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
+const remember=()=>{if(cur!==null&&a.duration)put('last',{id:cur,time:a.currentTime})};
+a.onplay=a.onpause=()=>{
+  $('play').innerHTML=$('mplay').innerHTML=a.paused?PLAY:PAUSE;$('full').classList.toggle('playing',!a.paused);
+  if('mediaSession' in navigator)navigator.mediaSession.playbackState=a.paused?'paused':'playing';
+  remember();
+};
+a.ontimeupdate=a.onloadedmetadata=()=>{
+  $('t').textContent=fmt(a.currentTime);$('d').textContent=fmt(a.duration);$('seek').value=a.currentTime/a.duration*1000||0;
+  if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;$('sleep').value=0;a.pause()}
+  if(!a.paused&&Date.now()-saved>3000){saved=Date.now();remember()}
+};
+onpagehide=remember;
+$('seek').oninput=()=>{if(a.duration)a.currentTime=$('seek').value/1000*a.duration};
+$('sleep').onchange=e=>{const m=+e.target.value;sleepEnd=m<0;sleepAt=m>0?Date.now()+m*60000:0};
+const save=s=>{store().put(s).onsuccess=load};
+$('fav').onclick=()=>{const s=song();if(s){s.fav=!s.fav;$('fav').textContent=s.fav?'❤️':'🤍';save(s)}};
+$('ren').onclick=()=>{const s=song(),n=s&&prompt('Navin naav',s.name);if(n&&n.trim()){s.name=n.trim();save(s);info(s)}};
+$('del').onclick=()=>{if(song()&&confirm('He gaana kadhaycha?')){store().delete(cur).onsuccess=load;cur=null;a.pause();a.removeAttribute('src');put('last',null);$('mt').textContent='Gaana nivda';history.back()}};
+$('lyr').oninput=()=>{const s=song();if(s){s.lyrics=$('lyr').value;store().put(s)}};
+$('pic').onchange=e=>{const s=song(),f=e.target.files[0];if(s&&f){s.poster=f;delete thumbs[s.id];save(s);info(s)}};
+const tab=f=>{onlyFav=f;$('favs').className=f?'on':'';$('all').className=f?'':'on';draw()};
+$('all').onclick=()=>tab(false);$('favs').onclick=()=>tab(true);
+$('q').oninput=draw;
 $('files').onchange=e=>{
   const tx=db.transaction('songs','readwrite');
   for(const f of e.target.files)tx.objectStore('songs').add({name:f.name.replace(/\.[^.]+$/,''),file:f});
-  tx.oncomplete=load;
-  tx.onabort=()=>$('msg').textContent='Gaani save zali nahit. Jaga kami asel.';
+  tx.oncomplete=load;tx.onabort=()=>$('msg').textContent='Gaani save zali nahit. Jaga kami asel.';
 };
-$('q').oninput=draw;
-$('next').onclick=$('a').onended=()=>step(1);
-$('prev').onclick=()=>step(-1);
-$('shuf').onclick=()=>{shuffle=!shuffle;$('shuf').textContent='Shuffle: '+(shuffle?'on':'off')};
 if('mediaSession' in navigator){
-  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));
-  navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));
+  const on=(k,f)=>{try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}};
+  on('play',()=>a.play());on('pause',()=>a.pause());on('nexttrack',()=>step(1));on('previoustrack',()=>step(-1));
+  on('seekto',d=>a.currentTime=d.seekTime);
 }
-navigator.storage?.persist?.();
-navigator.serviceWorker?.register('sw.js');
+navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js');
 </script></body></html>
