@@ -44,6 +44,9 @@ svg{width:30px;height:30px;fill:currentColor;vertical-align:middle}
 #full.words #art{display:none}#full.words #lyr{display:block;flex:none;height:46vh;margin:8px 0 18px}
 #full select{background:#0005}
 #menu[hidden]{display:none}
+#menu{flex-direction:column;flex-wrap:nowrap;gap:0;margin-top:10px;background:#00000059;border:1px solid #ffffff1f;border-radius:20px;overflow:hidden;flex:none;animation:in .3s var(--e)}
+#full #menu button,#full #menu select{width:100%;text-align:left;border-radius:0;padding:14px 18px;background:none;appearance:none}
+#menu>*+*{border-top:1px solid #ffffff1f}
 </style></head><body>
 <header><h1>माझं संगीत</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings">⚙️</button></header>
 <input id="q" type="search" placeholder="Gaana shodha">
@@ -56,8 +59,8 @@ svg{width:30px;height:30px;fill:currentColor;vertical-align:middle}
 <label><img id="art" src="icon-512.png" alt="Poster badla"><input id="pic" type="file" accept="image/*" hidden></label>
 <textarea id="lyr" placeholder="Lyrics ithe lihi kinva paste kar (aapoaap save hotat)"></textarea>
 <div class="row head"><div><h2 id="title"></h2><small id="artist"></small></div><button id="fav" aria-label="Favourite">🤍</button><button id="more" aria-label="Options">⋮</button></div>
-<div class="wrap" id="menu" hidden><button id="shuf">🔀 Shuffle</button><button id="ren">✏️ Rename</button><button id="del">🗑 Delete</button>
-<select id="sleep" aria-label="Sleep timer"><option value="0">😴 Timer off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="-1">Gaana samplyavar</option></select></div>
+<div class="wrap" id="menu" hidden><button id="shuf">Shuffle</button><button id="ren">Rename</button><button id="del">Delete</button>
+<select id="sleep" aria-label="Sleep timer"><option value="0">Timer off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="-1">Gaana samplyavar</option></select></div>
 <div class="low"><input id="seek" type="range" max="1000" value="0" aria-label="Seek"><div class="row"><small id="t">0:00</small><small id="d">0:00</small></div>
 <div class="ctl"><button id="prev" aria-label="Previous"></button><button id="play" aria-label="Play"></button><button id="next" aria-label="Next"></button></div>
 <div class="row"><button id="opt" aria-label="Settings">🎚</button><button id="lbtn">Lyrics</button><button id="rep">🔁</button></div></div>
