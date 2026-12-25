@@ -61,6 +61,15 @@ li{margin:8px 0;border-radius:18px}li span svg{width:16px;height:16px;vertical-a
 #mini img{margin-right:6px}.mn{flex:1;min-width:0}#mt,#ms{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ms{opacity:.7}
 #mini button{background:none;padding:6px;color:#fff}
 .low span{display:flex}
+#full{background:radial-gradient(circle at 10% 8%,#ffffff33,transparent 40%),radial-gradient(circle at 95% 75%,#ffffff24,transparent 45%),linear-gradient(#0003,#0008),var(--blur,none) center/cover,var(--tint,#4a1518)}
+.head,.low,#full [data-close],#full #menu,#full #lyr{background:linear-gradient(135deg,#ffffff30,#ffffff0a);border:1px solid #ffffff38;box-shadow:inset 0 1px 1px #ffffff66,0 10px 30px #0004;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+#full [data-close]{width:46px;height:46px;padding:0;border-radius:50%;flex:none}
+.head{padding:12px 8px 12px 18px;border-radius:24px}
+.low{padding:16px;border-radius:30px}
+#full .ctl button{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#ffffff2b,#ffffff08);box-shadow:inset 0 1px 1px #ffffff70}
+#full .ctl #play{width:88px;height:88px;background:linear-gradient(135deg,#ffffff52,#ffffff14)}
+#full .ctl svg{width:38px;height:38px}#full .ctl #play svg{width:48px;height:48px}
+#full #art{border:1px solid #ffffff55}
 </style></head><body>
 <header><h1>माझं संगीत</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></header>
 <div class="find"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5"/></svg><input id="q" type="search" placeholder="Gaana shodha"></div>
@@ -190,7 +199,8 @@ function tint(src){
     }
     r/=w;g/=w;b/=w;
     const f=Math.min(1,70/(.3*r+.6*g+.1*b+1)),col=`rgb(${r*f|0},${g*f|0},${b*f|0})`;
-    $('full').style.setProperty('--tint',col);$('mini').style.setProperty('--mt',col);
+    $('full').style.setProperty('--tint',col);$('full').style.setProperty('--blur',`url(${c.toDataURL()})`);
+    document.querySelector('meta[name=theme-color]').content=col;$('mini').style.setProperty('--mt',col);
   };
   im.src=src;
 }
