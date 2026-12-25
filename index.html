@@ -99,6 +99,7 @@ h1,.sheet.open h2,.sheet.open .set,#msg{animation:up .6s var(--e) backwards}
 <section class="sheet" id="queue"><div class="row"><h2>Queue</h2><button data-close>Zala</button></div><ul id="qlist"></ul></section>
 <section class="sheet" id="sets">
 <div class="row"><h2>Settings</h2><button data-close>Zala</button></div>
+<label class="set">Language<select id="lang"><option value="mr">Marathi</option><option value="en">English</option></select></label>
 <label class="set">Theme<select id="theme"><option value="wine">Wine</option><option value="black">Black</option><option value="light">Light</option></select></label>
 <label class="set">Theme photo<span class="btn">Photo nivda<input id="bgpic" type="file" accept="image/*" hidden></span></label>
 <div class="set">Photo kadha<button id="bgoff">Kadha</button></div>
@@ -121,16 +122,42 @@ $('prev').innerHTML=$('mprev').innerHTML=PREV;$('next').innerHTML=$('mnext').inn
 $('play').innerHTML=$('mplay').innerHTML=PLAY;$('fav').innerHTML=star(false);
 let db,songs=[],cur=null,url,onlyFav=false,sleepAt=0,sleepEnd=false,saved=0;
 const cfg=Object.assign({theme:'wine',ac:'#ffc857',ls:17,anim:true,res:true,shuf:false,rep:0},get('cfg',{}));
+const T={
+app:['My Music','Maza Sangeet'],search:['Search songs','Gaani shodha'],all:['All songs','Sagli gaani'],favs:['Favourites','Aavadti gaani'],
+pick:['Select a song','Gaana nivda'],lyr:['Type or paste lyrics here (saved automatically)','Lyrics ithe lihi kinva paste kar (aapoaap save hotat)'],
+queue:['Queue','Queue'],ren:['Rename','Naav badla'],del:['Delete','Kadhun taka'],off:['Timer off','Timer band'],min:['min','minite'],end:['After this song','Gaana samplyavar'],
+done:['Done','Zala'],set:['Settings','Settings'],lang:['Language','Bhasha'],theme:['Theme','Theme'],photo:['Theme photo','Theme cha photo'],choose:['Choose photo','Photo nivda'],
+rmp:['Remove photo','Photo kadha'],rm:['Remove','Kadha'],ac:['Accent colour','Accent rang'],ls:['Lyrics size','Lyrics cha aakar'],anim:['Animations','Animations'],res:['Resume last song','Shevtcha gaana chalu theva'],
+wine:['Wine','Wine'],black:['Black','Kala'],light:['Light','Pandhra'],
+errDb:['Could not open storage. Please open in Chrome.','Storage ughadla nahi. Chrome madhe ugha.'],none:['No songs here.','Ithe gaani nahit.'],
+first:['Tap "+" to add songs.','"+" dabun gaani add kara.'],qadd:['Add to queue','Queue madhe add kara'],
+qshuf:['Shuffle is on. Tap "+" next to a song to build a queue.','Shuffle chalu aahe. Gaanyasamor "+" dabun queue banva.'],qempty:['Queue is empty.','Queue rikami aahe.'],
+newname:['New name','Navin naav'],ask:['Delete this song?','He gaana kadhaycha?'],full:['Songs could not be saved. Storage may be full.','Gaani save zali nahit. Jaga kami asel.']};
+const tr=k=>T[k][cfg.lang==='en'?0:1];
+function lang(){
+  const q=x=>document.querySelector(x),txt=(x,k)=>q(x).textContent=tr(k),first=(x,k)=>q(x).firstChild.nodeValue=tr(k);
+  document.documentElement.lang=cfg.lang==='en'?'en':'mr-Latn';
+  txt('h1','app');q('#q').placeholder=tr('search');txt('#all','all');q('#favs').lastChild.nodeValue=' '+tr('favs');
+  q('#lyr').placeholder=tr('lyr');txt('#qbtn','queue');txt('#ren','ren');txt('#del','del');
+  for(const o of $('sleep').options)o.textContent=o.value==='0'?tr('off'):o.value==='-1'?tr('end'):o.value+' '+tr('min');
+  txt('#queue h2','queue');txt('#sets h2','set');document.querySelectorAll('.sheet .row>button[data-close]').forEach(b=>{if(b.closest('#full')===null)b.textContent=tr('done')});
+  for(const k of ['lang','theme','ac','ls','anim','res'])first(`label.set:has(#${k})`,k);
+  first('label.set:has(#bgpic)','photo');first('label.set:has(#bgpic) .btn','choose');first('div.set','rmp');txt('#bgoff','rm');
+  for(const o of $('theme').options)o.textContent=tr(o.value);
+  if(cur===null)txt('#mt','pick');
+}
 function apply(){
   const r=document.documentElement;r.dataset.theme=cfg.theme;r.style.setProperty('--ac',cfg.ac);r.style.setProperty('--ls',cfg.ls+'px');
   r.classList.toggle('noanim',!cfg.anim);
-  for(const k of ['theme','ac','ls'])$(k).value=cfg[k];
+  cfg.lang=cfg.lang||'mr';for(const k of ['theme','ac','ls','lang'])$(k).value=cfg[k];
   $('anim').checked=cfg.anim;$('res').checked=cfg.res;
   $('shuf').className=cfg.shuf?'on':'';$('menu').style.display='';$('rep').className=cfg.rep?'on':'';$('rep').innerHTML=REPEAT+(cfg.rep===2?'<small>1</small>':'');
   put('cfg',cfg);
 }
+
 apply();
 for(const k of ['theme','ac','ls','anim','res'])$(k).oninput=e=>{cfg[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;apply()};
+$('lang').onchange=e=>{cfg.lang=e.target.value;apply();lang();draw();if(cur!==null)info(song())};
 $('shuf').onclick=()=>{cfg.shuf=!cfg.shuf;apply()};
 $('rep').onclick=()=>{cfg.rep=(cfg.rep+1)%3;apply()};
 function photo(){
@@ -158,10 +185,11 @@ $('more').onclick=()=>$('menu').hidden=!$('menu').hidden;
 $('lbtn').onclick=()=>$('lbtn').classList.toggle('on',$('full').classList.toggle('words'));
 $('mini').onclick=()=>{if(cur!==null)openSheet('full')};
 
+lang();
 const req=indexedDB.open('sangeet',1);
 req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id',autoIncrement:true});
 req.onsuccess=()=>{db=req.result;load(true)};
-req.onerror=()=>$('msg').textContent='Storage ughadla nahi. Chrome madhe ugha.';
+req.onerror=()=>$('msg').textContent=tr('errDb');
 const store=()=>db.transaction('songs','readwrite').objectStore('songs');
 const song=()=>songs.find(s=>s.id===cur);
 function load(first){store().getAll().onsuccess=e=>{
@@ -218,13 +246,13 @@ async function thumb(s){
 }
 function draw(){
   $('list').innerHTML='';
-  $('msg').textContent=shown().length?'':songs.length?'Ithe gaani nahit.':'Var "+" dabun gaani add kar.';
+  $('msg').textContent=shown().length?'':songs.length?tr('none'):tr('first');
   for(const s of shown()){
     const li=document.createElement('li'),img=new Image(),t=document.createElement('span');
     img.src='icon-192.png';img.alt='';thumb(s).then(u=>{if(u)img.src=u});
     t.textContent=s.name;if(s.fav)t.insertAdjacentHTML('beforeend',' '+star(true));
     li.className=s.id===cur?'cur':'';li.onclick=()=>s.id===cur?openSheet('full'):play(s);
-    const add=document.createElement('button');add.textContent='+';add.setAttribute('aria-label','Queue madhe add kar');
+    const add=document.createElement('button');add.textContent='+';add.setAttribute('aria-label',tr('qadd'));
     add.onclick=e=>{e.stopPropagation();queue.push(s.id);add.textContent='✓'};
     li.style.cssText=`animation:up .5s var(--e) backwards;animation-delay:${Math.min($('list').children.length,10)*45}ms`;
     li.append(img,t,add);$('list').append(li);
@@ -236,8 +264,8 @@ async function info(s){
   $('title').textContent=$('mt').textContent=s.name;$('fav').innerHTML=star(s.fav);$('lyr').value=s.lyrics||'';
   const u=await thumb(s);if(s.id!==cur)return;
   $('art').src=u||'icon-512.png';$('mart').src=u||'icon-192.png';tint($('art').src);
-  const who=await frame(s.file,'TPE1');if(s.id!==cur)return;$('artist').textContent=$('ms').textContent=who||'माझं संगीत';
-  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'माझं संगीत',
+  const who=await frame(s.file,'TPE1');if(s.id!==cur)return;$('artist').textContent=$('ms').textContent=who||tr('app');
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:tr('app'),
     artwork:[u?{src:u}:{src:new URL('icon-512.png',location).href,sizes:'512x512',type:'image/png'}]});
 }
 function play(s,go=true){
@@ -253,7 +281,7 @@ function drawQueue(){
   queue.forEach((id,i)=>{const s=songs.find(s=>s.id===id);if(s)row(s,'✕',()=>{queue.splice(i,1);drawQueue()})});
   const l=shown(),i=l.findIndex(s=>s.id===cur);
   if(!cfg.shuf)l.slice(i+1).forEach(s=>row(s,'+',()=>{queue.push(s.id);drawQueue()}));
-  if(!$('qlist').children.length)$('qlist').textContent=cfg.shuf?'Shuffle chalu aahe. Gaanyasamor "+" dabun queue banav.':'Queue rikami aahe.';
+  if(!$('qlist').children.length)$('qlist').textContent=cfg.shuf?tr('qshuf'):tr('qempty');
 }
 $('qbtn').onclick=()=>{drawQueue();openSheet('queue')};
 function step(d){
@@ -291,8 +319,8 @@ $('seek').oninput=()=>{if(a.duration)a.currentTime=$('seek').value/1000*a.durati
 $('sleep').onchange=e=>{const m=+e.target.value;sleepEnd=m<0;sleepAt=m>0?Date.now()+m*60000:0};
 const save=s=>{store().put(s).onsuccess=load};
 $('fav').onclick=()=>{const s=song();if(s){s.fav=!s.fav;$('fav').innerHTML=star(s.fav);save(s)}};
-$('ren').onclick=()=>{const s=song(),n=s&&prompt('Navin naav',s.name);if(n&&n.trim()){s.name=n.trim();save(s);info(s)}};
-$('del').onclick=()=>{if(song()&&confirm('He gaana kadhaycha?')){store().delete(cur).onsuccess=load;cur=null;a.pause();a.removeAttribute('src');put('last',null);$('mt').textContent='Gaana nivda';history.back()}};
+$('ren').onclick=()=>{const s=song(),n=s&&prompt(tr('newname'),s.name);if(n&&n.trim()){s.name=n.trim();save(s);info(s)}};
+$('del').onclick=()=>{if(song()&&confirm(tr('ask'))){store().delete(cur).onsuccess=load;cur=null;a.pause();a.removeAttribute('src');put('last',null);$('mt').textContent=tr('pick');history.back()}};
 $('lyr').oninput=()=>{const s=song();if(s){s.lyrics=$('lyr').value;store().put(s)}};
 $('pic').onchange=e=>{const s=song(),f=e.target.files[0];if(s&&f){s.poster=f;delete thumbs[s.id];save(s);info(s)}};
 const tab=f=>{onlyFav=f;$('favs').className=f?'on':'';$('all').className=f?'':'on';draw()};
@@ -301,7 +329,7 @@ $('q').oninput=draw;
 $('files').onchange=e=>{
   const tx=db.transaction('songs','readwrite');
   for(const f of e.target.files)tx.objectStore('songs').add({name:f.name.replace(/\.[^.]+$/,''),file:f});
-  tx.oncomplete=load;tx.onabort=()=>$('msg').textContent='Gaani save zali nahit. Jaga kami asel.';
+  tx.oncomplete=load;tx.onabort=()=>$('msg').textContent=tr('full');
 };
 if('mediaSession' in navigator){
   const on=(k,f)=>{try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}};
