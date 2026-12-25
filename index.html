@@ -70,6 +70,11 @@ li{margin:8px 0;border-radius:18px}li span svg{width:16px;height:16px;vertical-a
 #full .ctl #play{width:88px;height:88px;background:linear-gradient(135deg,#ffffff52,#ffffff14)}
 #full .ctl svg{width:38px;height:38px}#full .ctl #play svg{width:48px;height:48px}
 #full #art{border:1px solid #ffffff55}
+@keyframes up{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+h1,.sheet.open h2,.sheet.open .set,#msg{animation:up .6s var(--e) backwards}
+.up{animation:up .6s var(--e) backwards}
+#artist.up,#ms.up{animation-delay:.1s}
+#artist{display:block}
 </style></head><body>
 <header><h1>माझं संगीत</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></header>
 <div class="find"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5"/></svg><input id="q" type="search" placeholder="Gaana shodha"></div>
@@ -219,10 +224,13 @@ function draw(){
     li.className=s.id===cur?'cur':'';li.onclick=()=>s.id===cur?openSheet('full'):play(s);
     const add=document.createElement('button');add.textContent='+';add.setAttribute('aria-label','Queue madhe add kar');
     add.onclick=e=>{e.stopPropagation();queue.push(s.id);add.textContent='✓'};
+    li.style.cssText=`animation:up .5s var(--e) backwards;animation-delay:${Math.min($('list').children.length,10)*45}ms`;
     li.append(img,t,add);$('list').append(li);
   }
 }
+const fade=(...ids)=>ids.forEach(i=>{const e=$(i);e.classList.remove('up');void e.offsetWidth;e.classList.add('up')});
 async function info(s){
+  if($('title').textContent!==s.name)fade('title','artist','mt','ms');
   $('title').textContent=$('mt').textContent=s.name;$('fav').innerHTML=star(s.fav);$('lyr').value=s.lyrics||'';
   const u=await thumb(s);if(s.id!==cur)return;
   $('art').src=u||'icon-512.png';$('mart').src=u||'icon-192.png';tint($('art').src);
