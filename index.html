@@ -39,7 +39,7 @@ svg{width:30px;height:30px;fill:currentColor;vertical-align:middle}
 #full button{background:none}#full [data-close]{align-self:flex-start;padding:0 10px;font-size:24px}
 #full #art{width:min(100%,50vh);border-radius:22px;margin:8px auto 18px;flex:none}
 .head div{flex:1}#full #title{text-align:left;margin:0;font-size:24px}#artist{opacity:.65}
-.low{margin-top:auto;padding-top:20px}#full svg{width:44px;height:44px}#full .ctl #play{background:none;color:#fff}#full .ctl #play svg{width:64px;height:64px}
+.low{margin-top:auto;padding-top:20px}#full .ctl svg{width:48px;height:48px}#full .ctl #play{background:none;color:#fff}#full .ctl #play svg{width:64px;height:64px}
 #full #seek{background:none;accent-color:#fff}#lyr{display:none}
 #full.words #art{display:none}#full.words #lyr{display:block;flex:none;height:46vh;margin:8px 0 18px}
 #full select{background:#0005}
@@ -47,28 +47,45 @@ svg{width:30px;height:30px;fill:currentColor;vertical-align:middle}
 #menu{flex-direction:column;flex-wrap:nowrap;gap:0;margin-top:10px;background:#00000059;border:1px solid #ffffff1f;border-radius:20px;overflow:hidden;flex:none;animation:in .3s var(--e)}
 #full #menu button,#full #menu select{width:100%;text-align:left;border-radius:0;padding:14px 18px;background:none;appearance:none}
 #menu>*+*{border-top:1px solid #ffffff1f}
+.photo{--fg:#fff;--card:#ffffff26}
+.photo body,.photo #sets{background:linear-gradient(#0008,#000b),var(--pic) center/cover fixed;color:#fff;min-height:100vh}
+body{background:radial-gradient(circle at 15% 10%,#ff5f8f55,transparent 45%),radial-gradient(circle at 90% 45%,#7b61ff45,transparent 45%),radial-gradient(circle at 20% 85%,#ffb34745,transparent 45%),var(--bg) fixed;min-height:100vh}
+header button,header .btn,#q,#all,#favs,li,#mini,#menu,.set{background:linear-gradient(135deg,#ffffff30,#ffffff0d);border:1px solid #ffffff33;box-shadow:inset 0 1px 1px #ffffff55,0 8px 24px #0003;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%)}
+[data-theme=light] :is(header button,header .btn,#q,#all,#favs,li,.set){background:#ffffffaa}
+li{margin:8px 0;border-radius:18px}li span svg{width:16px;height:16px;vertical-align:-2px}li button{background:none;font-size:22px}
+.set{padding:10px 14px;border-radius:16px}
+.find{position:relative;margin:14px 0}.find>svg{position:absolute;left:14px;top:50%;margin-top:-10px;width:20px;height:20px;opacity:.7}
+#q{margin:0;padding-left:44px}
+#favs svg{width:18px;height:18px;vertical-align:-3px}
+#mini{color:#fff;border-radius:26px;gap:4px;background:linear-gradient(135deg,#ffffff38,#ffffff0d),color-mix(in srgb,var(--mt,#3a1828) 70%,transparent)}
+#mini img{margin-right:6px}.mn{flex:1;min-width:0}#mt,#ms{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ms{opacity:.7}
+#mini button{background:none;padding:6px;color:#fff}
+.low span{display:flex}
 </style></head><body>
-<header><h1>माझं संगीत</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings">⚙️</button></header>
-<input id="q" type="search" placeholder="Gaana shodha">
-<div class="row" style="justify-content:flex-start"><button id="all" class="on">Sagli</button><button id="favs">❤️ Favourites</button></div>
+<header><h1>माझं संगीत</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></header>
+<div class="find"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5"/></svg><input id="q" type="search" placeholder="Gaana shodha"></div>
+<div class="row" style="justify-content:flex-start"><button id="all" class="on">Sagli</button><button id="favs"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.800l-5.400 2.900 1.100-6.100-4.500-4.200 6.100-.8z"/></svg> Favourites</button></div>
 <p id="msg"></p><ul id="list"></ul>
-<div id="mini"><img id="mart" src="icon-192.png" alt=""><div id="mt">Gaana nivda</div><button id="mplay" aria-label="Play"></button></div>
+<div id="mini"><img id="mart" src="icon-192.png" alt=""><div class="mn"><div id="mt">Gaana nivda</div><small id="ms"></small></div><button id="mprev" aria-label="Previous"></button><button id="mplay" aria-label="Play"></button><button id="mnext" aria-label="Next"></button></div>
 
 <section class="sheet" id="full">
 <button data-close aria-label="Band">⌄</button>
 <label><img id="art" src="icon-512.png" alt="Poster badla"><input id="pic" type="file" accept="image/*" hidden></label>
 <textarea id="lyr" placeholder="Lyrics ithe lihi kinva paste kar (aapoaap save hotat)"></textarea>
-<div class="row head"><div><h2 id="title"></h2><small id="artist"></small></div><button id="fav" aria-label="Favourite">🤍</button><button id="more" aria-label="Options">⋮</button></div>
-<div class="wrap" id="menu" hidden><button id="shuf">Shuffle</button><button id="ren">Rename</button><button id="del">Delete</button>
+<div class="row head"><div><h2 id="title"></h2><small id="artist"></small></div><button id="fav" aria-label="Favourite"></button><button id="more" aria-label="Options">⋮</button></div>
+<div class="wrap" id="menu" hidden><button id="qbtn">Queue</button><button id="ren">Rename</button><button id="del">Delete</button>
 <select id="sleep" aria-label="Sleep timer"><option value="0">Timer off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="-1">Gaana samplyavar</option></select></div>
 <div class="low"><input id="seek" type="range" max="1000" value="0" aria-label="Seek"><div class="row"><small id="t">0:00</small><small id="d">0:00</small></div>
 <div class="ctl"><button id="prev" aria-label="Previous"></button><button id="play" aria-label="Play"></button><button id="next" aria-label="Next"></button></div>
-<div class="row"><button id="opt" aria-label="Settings">🎚</button><button id="lbtn">Lyrics</button><button id="rep">🔁</button></div></div>
+<div class="row"><button id="opt" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button><button id="lbtn">Lyrics</button><span><button id="shuf" aria-label="Shuffle"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c5 0 7-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button id="rep" aria-label="Repeat"></button></span></div></div>
 </section>
 
+<section class="sheet" id="queue"><div class="row"><h2>Queue</h2><button data-close>Zala</button></div><ul id="qlist"></ul></section>
 <section class="sheet" id="sets">
 <div class="row"><h2>Settings</h2><button data-close>Zala</button></div>
 <label class="set">Theme<select id="theme"><option value="wine">Wine</option><option value="black">Black</option><option value="light">Light</option></select></label>
+<label class="set">Theme photo<span class="btn">Photo nivda<input id="bgpic" type="file" accept="image/*" hidden></span></label>
+<div class="set">Photo kadha<button id="bgoff">Kadha</button></div>
 <label class="set">Accent rang<input id="ac" type="color" value="#ffc857"></label>
 <label class="set">Lyrics size<input id="ls" type="range" min="14" max="28" value="17"></label>
 <label class="set">Animations<input id="anim" type="checkbox" checked></label>
@@ -79,9 +96,13 @@ svg{width:30px;height:30px;fill:currentColor;vertical-align:middle}
 const $=id=>document.getElementById(id),a=$('a');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const icon=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
-const PLAY=icon('M8 5v14l11-7z'),PAUSE=icon('M7 5h4v14H7zM13 5h4v14h-4z');
-$('prev').innerHTML=icon('M11 6v12L2 12zM21 6v12l-9-6z');$('next').innerHTML=icon('M13 6v12l9-6zM3 6v12l9-6z');
-$('play').innerHTML=$('mplay').innerHTML=PLAY;
+const round=p=>`<svg viewBox="0 0 24 24" style="stroke:currentColor;stroke-width:2.6;stroke-linejoin:round"><path d="${p}"/></svg>`;
+const PLAY=round('M8 5.500v13l10-6.500z'),PAUSE=round('M7 6h2v12H7zM15 6h2v12h-2z');
+const PREV=round('M11 7v10l-8-5zM21 7v10l-8-5z'),NEXT=round('M13 7v10l8-5zM3 7v10l8-5z');
+const star=on=>`<svg viewBox="0 0 24 24" style="fill:${on?"currentColor":"none"};stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.800l-5.400 2.900 1.100-6.100-4.500-4.200 6.100-.8z"/></svg>`;
+const REPEAT=`<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></svg>`;
+$('prev').innerHTML=$('mprev').innerHTML=PREV;$('next').innerHTML=$('mnext').innerHTML=NEXT;
+$('play').innerHTML=$('mplay').innerHTML=PLAY;$('fav').innerHTML=star(false);
 let db,songs=[],cur=null,url,onlyFav=false,sleepAt=0,sleepEnd=false,saved=0;
 const cfg=Object.assign({theme:'wine',ac:'#ffc857',ls:17,anim:true,res:true,shuf:false,rep:0},get('cfg',{}));
 function apply(){
@@ -89,13 +110,30 @@ function apply(){
   r.classList.toggle('noanim',!cfg.anim);
   for(const k of ['theme','ac','ls'])$(k).value=cfg[k];
   $('anim').checked=cfg.anim;$('res').checked=cfg.res;
-  $('shuf').className=cfg.shuf?'on':'';$('menu').style.display='';$('rep').className=cfg.rep?'on':'';$('rep').textContent=cfg.rep===2?'🔂':'🔁';
+  $('shuf').className=cfg.shuf?'on':'';$('menu').style.display='';$('rep').className=cfg.rep?'on':'';$('rep').innerHTML=REPEAT+(cfg.rep===2?'<small>1</small>':'');
   put('cfg',cfg);
 }
 apply();
 for(const k of ['theme','ac','ls','anim','res'])$(k).oninput=e=>{cfg[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;apply()};
 $('shuf').onclick=()=>{cfg.shuf=!cfg.shuf;apply()};
 $('rep').onclick=()=>{cfg.rep=(cfg.rep+1)%3;apply()};
+function photo(){
+  const p=get('bg',null),r=document.documentElement;
+  r.classList.toggle('photo',!!p);
+  if(p)r.style.setProperty('--pic',`url(${p})`);
+}
+photo();
+$('bgpic').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{
+    const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    put('bg',c.toDataURL('image/jpeg',.8));photo();URL.revokeObjectURL(u);e.target.value='';
+  };
+  im.src=u;
+};
+$('bgoff').onclick=()=>{put('bg',null);photo()};
 const openSheet=id=>{$(id).classList.add('open');history.pushState(1,'')};
 onpopstate=()=>document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>history.back());
@@ -152,7 +190,7 @@ function tint(src){
     }
     r/=w;g/=w;b/=w;
     const f=Math.min(1,70/(.3*r+.6*g+.1*b+1)),col=`rgb(${r*f|0},${g*f|0},${b*f|0})`;
-    $('full').style.setProperty('--tint',col);$('mini').style.background=col;$('mini').style.color='#fff';
+    $('full').style.setProperty('--tint',col);$('mini').style.setProperty('--mt',col);
   };
   im.src=src;
 }
@@ -167,16 +205,18 @@ function draw(){
   for(const s of shown()){
     const li=document.createElement('li'),img=new Image(),t=document.createElement('span');
     img.src='icon-192.png';img.alt='';thumb(s).then(u=>{if(u)img.src=u});
-    t.textContent=s.name+(s.fav?' ❤️':'');
+    t.textContent=s.name;if(s.fav)t.insertAdjacentHTML('beforeend',' '+star(true));
     li.className=s.id===cur?'cur':'';li.onclick=()=>s.id===cur?openSheet('full'):play(s);
-    li.append(img,t);$('list').append(li);
+    const add=document.createElement('button');add.textContent='+';add.setAttribute('aria-label','Queue madhe add kar');
+    add.onclick=e=>{e.stopPropagation();queue.push(s.id);add.textContent='✓'};
+    li.append(img,t,add);$('list').append(li);
   }
 }
 async function info(s){
-  $('title').textContent=$('mt').textContent=s.name;$('fav').textContent=s.fav?'❤️':'🤍';$('lyr').value=s.lyrics||'';
+  $('title').textContent=$('mt').textContent=s.name;$('fav').innerHTML=star(s.fav);$('lyr').value=s.lyrics||'';
   const u=await thumb(s);if(s.id!==cur)return;
   $('art').src=u||'icon-512.png';$('mart').src=u||'icon-192.png';tint($('art').src);
-  const who=await frame(s.file,'TPE1');if(s.id!==cur)return;$('artist').textContent=who||'माझं संगीत';
+  const who=await frame(s.file,'TPE1');if(s.id!==cur)return;$('artist').textContent=$('ms').textContent=who||'माझं संगीत';
   if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'माझं संगीत',
     artwork:[u?{src:u}:{src:new URL('icon-512.png',location).href,sizes:'512x512',type:'image/png'}]});
 }
@@ -184,7 +224,20 @@ function play(s,go=true){
   cur=s.id;URL.revokeObjectURL(url);url=URL.createObjectURL(s.file);
   a.src=url;if(go)a.play();info(s);draw();
 }
+let queue=[];
+function drawQueue(){
+  $('qlist').innerHTML='';
+  const row=(s,label,fn)=>{const li=document.createElement('li'),t=document.createElement('span');t.textContent=s.name;li.append(t);
+    if(label){const x=document.createElement('button');x.textContent=label;x.onclick=e=>{e.stopPropagation();fn()};li.append(x)}
+    li.onclick=()=>{play(s);drawQueue()};$('qlist').append(li)};
+  queue.forEach((id,i)=>{const s=songs.find(s=>s.id===id);if(s)row(s,'✕',()=>{queue.splice(i,1);drawQueue()})});
+  const l=shown(),i=l.findIndex(s=>s.id===cur);
+  if(!cfg.shuf)l.slice(i+1).forEach(s=>row(s,'+',()=>{queue.push(s.id);drawQueue()}));
+  if(!$('qlist').children.length)$('qlist').textContent=cfg.shuf?'Shuffle chalu aahe. Gaanyasamor "+" dabun queue banav.':'Queue rikami aahe.';
+}
+$('qbtn').onclick=()=>{drawQueue();openSheet('queue')};
 function step(d){
+  while(d>0&&queue.length){const s=songs.find(x=>x.id===queue.shift());if(s)return play(s)}
   const l=shown().length?shown():songs;if(!l.length)return;
   let i=l.findIndex(s=>s.id===cur);
   i=cfg.shuf?Math.floor(Math.random()*l.length):(i+d+l.length)%l.length;
@@ -194,11 +247,12 @@ a.onended=()=>{
   if(sleepEnd){sleepEnd=false;$('sleep').value=0;return}
   if(cfg.rep===2)return a.play();
   const l=shown();
-  if(!cfg.rep&&!cfg.shuf&&l.length&&l[l.length-1].id===cur)return;
+  if(!queue.length&&!cfg.rep&&!cfg.shuf&&l.length&&l[l.length-1].id===cur)return;
   step(1);
 };
 const toggle=e=>{e&&e.stopPropagation();cur===null?step(1):a.paused?a.play():a.pause()};
 $('play').onclick=$('mplay').onclick=toggle;
+$('mprev').onclick=e=>{e.stopPropagation();step(-1)};$('mnext').onclick=e=>{e.stopPropagation();step(1)};
 $('next').onclick=()=>step(1);$('prev').onclick=()=>a.currentTime>3?a.currentTime=0:step(-1);
 const fmt=n=>isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
 const remember=()=>{if(cur!==null&&a.duration)put('last',{id:cur,time:a.currentTime})};
@@ -216,7 +270,7 @@ onpagehide=remember;
 $('seek').oninput=()=>{if(a.duration)a.currentTime=$('seek').value/1000*a.duration};
 $('sleep').onchange=e=>{const m=+e.target.value;sleepEnd=m<0;sleepAt=m>0?Date.now()+m*60000:0};
 const save=s=>{store().put(s).onsuccess=load};
-$('fav').onclick=()=>{const s=song();if(s){s.fav=!s.fav;$('fav').textContent=s.fav?'❤️':'🤍';save(s)}};
+$('fav').onclick=()=>{const s=song();if(s){s.fav=!s.fav;$('fav').innerHTML=star(s.fav);save(s)}};
 $('ren').onclick=()=>{const s=song(),n=s&&prompt('Navin naav',s.name);if(n&&n.trim()){s.name=n.trim();save(s);info(s)}};
 $('del').onclick=()=>{if(song()&&confirm('He gaana kadhaycha?')){store().delete(cur).onsuccess=load;cur=null;a.pause();a.removeAttribute('src');put('last',null);$('mt').textContent='Gaana nivda';history.back()}};
 $('lyr').oninput=()=>{const s=song();if(s){s.lyrics=$('lyr').value;store().put(s)}};
