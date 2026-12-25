@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="mr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Maza Sangeet</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1c0b14">
+<title>Spidey Sangeet</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1c0b14">
 <style>
 :root{--bg:#2a0c1b;--card:#ffffff14;--fg:#fbeedb;--ac:#ffc857;--e:cubic-bezier(.32,.72,0,1)}
 [data-theme=black]{--bg:#000;--fg:#f5f5f7}
@@ -79,7 +79,7 @@ h1,.sheet.open h2,.sheet.open .set,#msg{animation:up .6s var(--e) backwards}
 #full .head{padding:0}#full .low{padding:20px 0 0}
 #qlist small{display:block;opacity:.65;font-weight:400}
 </style></head><body>
-<header><h1>माझं संगीत</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></header>
+<header><h1>Spidey Sangeet</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></header>
 <div class="find"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5"/></svg><input id="q" type="search" placeholder="Gaana shodha"></div>
 <div class="row" style="justify-content:flex-start"><button id="all" class="on">Sagli</button><button id="favs"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.800l-5.400 2.900 1.100-6.100-4.500-4.200 6.100-.8z"/></svg> Favourites</button></div>
 <p id="msg"></p><ul id="list"></ul>
@@ -124,7 +124,7 @@ $('play').innerHTML=$('mplay').innerHTML=PLAY;$('fav').innerHTML=star(false);
 let db,songs=[],cur=null,url,onlyFav=false,sleepAt=0,sleepEnd=false,saved=0;
 const cfg=Object.assign({theme:'wine',ac:'#ffc857',ls:17,anim:true,res:true,shuf:false,rep:0},get('cfg',{}));
 const T={
-app:['My Music','Maza Sangeet'],search:['Search songs','Gaani shodha'],all:['All songs','Sagli gaani'],favs:['Favourites','Aavadti gaani'],
+app:['Spidey Sangeet','Spidey Sangeet'],search:['Search songs','Gaani shodha'],all:['All songs','Sagli gaani'],favs:['Favourites','Aavadti gaani'],
 pick:['Select a song','Gaana nivda'],lyr:['Type or paste lyrics here (saved automatically)','Lyrics ithe lihi kinva paste kar (aapoaap save hotat)'],
 queue:['Queue','Queue'],ren:['Rename','Naav badla'],del:['Delete','Kadhun taka'],off:['Timer off','Timer band'],min:['min','minite'],end:['After this song','Gaana samplyavar'],
 done:['Done','Zala'],set:['Settings','Settings'],lang:['Language','Bhasha'],theme:['Theme','Theme'],photo:['Theme photo','Theme cha photo'],choose:['Choose photo','Photo nivda'],

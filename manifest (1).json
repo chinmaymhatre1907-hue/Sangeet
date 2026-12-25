@@ -1,0 +1,3 @@
+{"name":"Spidey Sangeet","short_name":"Spidey Sangeet","start_url":"./","scope":"./","display":"standalone","background_color":"#3a0f24","theme_color":"#3a0f24",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}],
+"share_target":{"action":"share","method":"POST","enctype":"multipart/form-data","params":{"files":[{"name":"songs","accept":["audio/*"]}]}}}
