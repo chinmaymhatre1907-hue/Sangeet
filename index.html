@@ -79,7 +79,7 @@ h1,.sheet.open h2,.sheet.open .set,#msg{animation:up .6s var(--e) backwards}
 #full .head{padding:0}#full .low{padding:20px 0 0}
 #qlist small{display:block;opacity:.65;font-weight:400}
 </style></head><body>
-<header><h1>Spidey Sangeet</h1><label class="btn">+<input id="files" type="file" accept="audio/*" multiple hidden></label><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></header>
+<header><h1>Spidey Sangeet</h1><label class="btn">+<input id="files" type="file" multiple hidden></label><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v6M7 16v4M17 4v2M17 12v8M4 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></header>
 <div class="find"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l5 5"/></svg><input id="q" type="search" placeholder="Gaana shodha"></div>
 <div class="row" style="justify-content:flex-start"><button id="all" class="on">Sagli</button><button id="favs"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.800l-5.400 2.900 1.100-6.100-4.500-4.200 6.100-.8z"/></svg> Favourites</button></div>
 <p id="msg"></p><ul id="list"></ul>
@@ -336,8 +336,8 @@ $('all').onclick=()=>tab(false);$('favs').onclick=()=>tab(true);
 $('q').oninput=draw;
 $('files').onchange=e=>{
   const tx=db.transaction('songs','readwrite');
-  for(const f of e.target.files)tx.objectStore('songs').add({name:f.name.replace(/\.[^.]+$/,''),file:f});
-  tx.oncomplete=load;tx.onabort=()=>$('msg').textContent=tr('full');
+  for(const f of [...e.target.files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|ogg|opus|wav|flac|amr)$/i.test(f.name)))tx.objectStore('songs').add({name:f.name.replace(/\.[^.]+$/,''),file:f});
+  tx.oncomplete=()=>{e.target.value='';load()};tx.onabort=()=>$('msg').textContent=tr('full');
 };
 if('mediaSession' in navigator){
   const on=(k,f)=>{try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}};
